@@ -48,6 +48,26 @@ let
       done
     }
   '';
+
+  # Under plain i3 nothing listens to the browsers' screensaver-inhibit
+  # requests, so poll instead: while any audio stream is playing (e.g. a
+  # YouTube video) or the focused window is fullscreen, reset the X idle
+  # timer so neither the screensaver lock nor DPMS (both at 600 s) fires.
+  media-idle-inhibit = pkgs.writeShellScript "media-idle-inhibit" ''
+    playing() {
+      LC_ALL=C pactl list sink-inputs 2>/dev/null | grep -q 'Corked: no'
+    }
+    fullscreen() {
+      win=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | awk '{print $NF}')
+      [ -n "$win" ] && [ "$win" != 0x0 ] &&
+        xprop -id "$win" _NET_WM_STATE 2>/dev/null | grep -q _NET_WM_STATE_FULLSCREEN
+    }
+    while sleep 60; do
+      if playing || fullscreen; then
+        xset s reset
+      fi
+    done
+  '';
 in
 {
   xsession.windowManager.i3 = {
@@ -77,6 +97,10 @@ in
         {
           # No system sleep on idle; lock and turn the screen off after 10 min instead.
           command = "xset s 600 600 dpms 0 0 600";
+          notification = false;
+        }
+        {
+          command = "${media-idle-inhibit}";
           notification = false;
         }
         {
