@@ -85,6 +85,7 @@ in
       brightnessctl
       pomodoro
       claude-code
+      codex
       (writeShellScriptBin "sp" (builtins.readFile sp))
       savepoint
 
