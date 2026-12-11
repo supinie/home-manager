@@ -91,6 +91,7 @@ in
       # audio: clickable tray applet to pick the output device + full mixer
       pasystray
       pavucontrol
+      vlc
 
       # nix utils
       nh
